@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aquarun — Aqualud d'Entressen</title>
+  <style>
+    :root {
+      --bg: #eef7fb;
+      --card: #ffffff;
+      --ink: #0f2942;
+      --muted: #52708a;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --ok: #0f766e;
+      --line: #d5e7f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+    header {
+      background: linear-gradient(135deg, #0369a1, #0ea5e9);
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.05);
+    }
+    .media-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0b2239;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e0f2fe;
+      text-align: center;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .media-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fallback {
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e0f2fe;
+      color: var(--accent-dark);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .timer-big {
+      font-size: 2.6rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 8px 0;
+      color: var(--accent-dark);
+    }
+    .list-item {
+      border-top: 1px solid var(--line);
+      padding: 10px 0;
+    }
+    .list-item:first-child { border-top: 0; padding-top: 0; }
+    nav.tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+    nav.tabs button {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      padding: 12px 4px;
+      font-size: 0.85rem;
+    }
+    nav.tabs button.active {
+      color: var(--accent-dark);
+      background: #f0f9ff;
+      border-top: 3px solid var(--accent);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Aquarun — Aqualud d'Entressen</h1>
+    <p>Parcours autonomes en eau vive · Visuels en boucle</p>
+  </header>
+
+  <main>
+    <section id="tab-home">
+      <div class="card">
+        <span class="badge">Exercice phare</span>
+        <div class="media-box" id="hero-media"></div>
+        <strong>Montées de genoux</strong>
+        <p style="margin:6px 0 0;color:var(--muted)">Buste droit, genoux hauts sous l'eau, rythme régulier.</p>
+      </div>
+      <div class="card">
+        <strong>Séances enregistrées</strong>
+        <p id="history-count" style="margin:6px 0 0;color:var(--muted)">0 séance terminée</p>
+      </div>
+    </section>
+
+    <section id="tab-paths" class="hidden">
+      <div class="card">
+        <strong>Parcours guidés</strong>
+        <div class="list-item"><b>Découverte (15 min)</b> — Course sur place, Montées de genoux, Talons-fesses.</div>
+        <div class="list-item"><b>Cardio bassin (25 min)</b> — Montées de genoux, Ciseaux, Sauts dynamiques.</div>
+        <div class="list-item"><b>Récupération (15 min)</b> — Marche lente, Gainage actif, Étirements.</div>
+      </div>
+    </section>
+
+    <section id="tab-exercises" class="hidden" id="exercises-list"></section>
+
+    <section id="tab-timer" class="hidden">
+      <div class="card">
+        <span class="badge">Minuteur intelligent</span>
+        <div class="timer-big" id="timer-display">00:30</div>
+        <div class="row" style="justify-content:center">
+          <button id="btn-start">Démarrer</button>
+          <button class="secondary" id="btn-pause">Pause</button>
+          <button class="secondary" id="btn-done">Valider séance</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="home" class="active">Accueil</button>
+    <button data-tab="paths">Parcours</button>
+    <button data-tab="exercises">Exercices</button>
+    <button data-tab="timer">Séance</button>
+  </nav>
+
+  <script>
+    const MEDIA_EXERCICES = {
+      "montees-genoux": "media/montees-genoux.gif",
+      "course-place": "media/course-place.gif",
+      "talons-fesses": "media/talons-fesses.gif",
+      "ciseaux": "media/ciseaux.gif"
+    };
+
+    const EXERCISES = [
+      { id: "montees-genoux", title: "Montées de genoux", tip: "Monter chaque genou à hauteur de hanche." },
+      { id: "course-place", title: "Course sur place", tip: "Appuis légers, bras actifs sous l'eau." },
+      { id: "talons-fesses", title: "Talons-fesses", tip: "Ramener les talons vers les fessiers sans cambrer." },
+      { id: "ciseaux", title: "Ciseaux aquatiques", tip: "Croiser les jambes en gardant le tronc gainé." }
+    ];
+
+    function mountMedia(container, id, title) {
+      const src = MEDIA_EXERCICES[id];
+      if (!src) {
+        container.innerHTML = `<div class="fallback">Visuel à placer dans <code>media/${id}.gif</code></div>`;
+        return;
+      }
+      const img = new Image();
+      img.alt = title;
+      img.onload = () => { container.innerHTML = ""; container.appendChild(img); };
+      img.onerror = () => {
+        container.innerHTML = `<div class="fallback"><b>${title}</b><br/>En attente de <code>${src}</code></div>`;
+      };
+      img.src = src;
+    }
+
+    mountMedia(document.getElementById("hero-media"), "montees-genoux", "Montées de genoux");
+
+    const exSection = document.getElementById("tab-exercises");
+    EXERCISES.forEach((ex) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const box = document.createElement("div");
+      box.className = "media-box";
+      mountMedia(box, ex.id, ex.title);
+      card.appendChild(box);
+      card.innerHTML += `<strong>${ex.title}</strong><p style="margin:6px 0 0;color:var(--muted)">${ex.tip}</p>`;
+      exSection.appendChild(card);
+    });
+
+    document.querySelectorAll("nav.tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["home", "paths", "exercises", "timer"].forEach((t) => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== target);
+        });
+      });
+    });
+
+    let remaining = 30;
+    let intervalId = null;
+    const display = document.getElementById("timer-display");
+    const historyEl = document.getElementById("history-count");
+
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+      } catch (_) {}
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const s = String(remaining % 60).padStart(2, "0");
+      display.textContent = `${m}:${s}`;
+    }
+
+    function renderHistory() {
+      const count = Number(localStorage.getItem("aquarun_sessions") || "0");
+      historyEl.textContent = `${count} séance${count > 1 ? "s" : ""} terminée${count > 1 ? "s" : ""}`;
+    }
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+      if (intervalId) return;
+      intervalId = setInterval(() => {
+        if (remaining > 0) {
+          remaining -= 1;
+          renderTimer();
+        } else {
+          clearInterval(intervalId);
+          intervalId = null;
+          beep();
+          remaining = 30;
+          renderTimer();
+        }
+      }, 1000);
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", () => {
+      clearInterval(intervalId);
+      intervalId = null;
+    });
+
+    document.getElementById("btn-done").addEventListener("click", () => {
+      const next = Number(localStorage.getItem("aquarun_sessions") || "0") + 1;
+      localStorage.setItem("aquarun_sessions", String(next));
+      renderHistory();
+      beep();
+    });
+
+    renderTimer();
+    renderHistory();
+  </script>
+</body>
+</html>
